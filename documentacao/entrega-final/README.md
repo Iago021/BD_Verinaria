@@ -40,10 +40,10 @@ O `script.sql` na raiz do repositório é uma alternativa que reúne criação, 
 ## Como abrir, editar e exportar os diagramas
 
 1. Acesse [diagrams.net](https://app.diagrams.net/) e escolha **Dispositivo** para abrir um arquivo local.
-2. Abra [VetData.drawio](diagramas/VetData.drawio). Na parte inferior, selecione a aba **DER conceitual** ou **Modelo lógico**. Cada aba organiza o esquema em sete módulos. Cartões tracejados apontam para a tabela ou entidade completa no módulo indicado.
+2. Abra [VetData.drawio](diagramas/VetData.drawio). Na parte inferior, selecione a aba **DER conceitual** ou **Modelo lógico**. Cada aba reúne o diagrama completo em uma página. As linhas fazem curvas em ângulo reto. Um arco sobre outra linha indica cruzamento de trajetos.
 3. No DER, siga as conexões e explique as cardinalidades. Cada animal possui um responsável principal, e um responsável pode ter de zero a vários animais.
 4. No modelo lógico, selecione uma tabela para editar seus campos e tipos. `PK` indica chave primária, `FK` indica chave estrangeira, `UK` indica unicidade e `NN` indica campo obrigatório. Por exemplo, `animal.responsavel_id` referencia `responsavel.id`.
-5. Para exportar, use **Arquivo → Exportar como → PDF**. Os PDFs [01_der.pdf](diagramas/01_der.pdf) e [02_modelo_logico.pdf](diagramas/02_modelo_logico.pdf) já estão incluídos, com uma página por módulo. No celular, amplie a página que estiver explicando.
+5. Para exportar, use **Arquivo → Exportar como → PDF**. Os PDFs [01_der.pdf](diagramas/01_der.pdf) e [02_modelo_logico.pdf](diagramas/02_modelo_logico.pdf) já estão incluídos, em formato vetorial para ampliar no celular.
 
 ## Roteiro de demonstração
 
