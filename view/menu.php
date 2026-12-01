@@ -24,12 +24,6 @@
 </a>
 <?php endforeach;?>
 </nav>
-<div class="sidebar-bottom">
-<span class="demo-tag">DADOS FICTÍCIOS</span>
-<p>Projeto VetData<br>
-<small>Banco de Dados II · 2026</small>
-</p>
-</div>
 </aside>
 <button class="scrim" tabindex="-1" aria-label="Fechar menu" hidden>
 </button>

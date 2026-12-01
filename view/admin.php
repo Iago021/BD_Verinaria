@@ -23,7 +23,7 @@ if(!$dbError){
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="VetData — gestão da clínica veterinária Vida Animal. Projeto acadêmico com dados fictícios.">
+<meta name="description" content="VetData — gestão da clínica veterinária Vida Animal.">
 <title>
 <?=h($pages[$p])?> · VetData</title>
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -44,22 +44,11 @@ if(!$dbError){
 <?=h($pages[$p])?>
 </strong>
 </div>
-<span class="top-label">Ambiente acadêmico</span>
-<span class="profile" aria-label="Equipe Vida Animal">VA</span>
 </header>
 <main id="main">
 <?php if($dbError):?>
 <section class="setup">
-<span class="eyebrow">COMECE POR AQUI</span>
-<h1>Prepare o banco de dados</h1>
-<p>
-<?=h($dbError)?>
-</p>
-<ol>
-<li>Inicie o Apache e o MySQL no XAMPP.</li>
-<li>Abra o phpMyAdmin e importe <strong>script.sql</strong>.</li>
-<li>Confira os dados de conexão em <strong>persist/config.php</strong>.</li>
-</ol>
+<h1><?=h($dbError)?></h1>
 <a class="button" href="admin.php">Tentar novamente</a>
 </section>
 <?php else:?>
@@ -92,7 +81,6 @@ require __DIR__ . '/' . $pag[$p];
 <?php endif;?>
 <footer class="footer">
 <span>VetData · Vida Animal</span>
-<span>Projeto acadêmico · Dados de demonstração</span>
 </footer>
 </main>
 </div>
