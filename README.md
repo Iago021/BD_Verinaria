@@ -1,5 +1,7 @@
 # VETDATA - Documento de Requisitos (Etapa 1)
 
+**Entrega final de Banco de Dados II:** [scripts, diagramas, documentação e guia](documentacao/entrega-final/README.md) · [Baixar o ZIP](documentacao/VetData_Entrega_Final.zip).
+
 **Projeto Integrador de Banco de Dados - Etec**[span_0](start_span)[span_0](end_span)
 **Autores:** Euro Albino de Souza e Mag Guapa[span_1](start_span)[span_1](end_span)
 

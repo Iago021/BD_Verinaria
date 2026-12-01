@@ -1,6 +1,6 @@
 -- VETDATA | INSTALAÇÃO COMPLETA | v1.0 | 17/09/2026
 -- Importar uma única vez em banco vazio. Requer permissão CREATE DATABASE e CREATE ROUTINE.
--- Não executar os arquivos separados depois deste. Perfis opcionais em 07_permissoes.sql.
+-- Alternativa ao conjunto numerado em documentacao/entrega-final. Perfis opcionais no arquivo 07_permissoes.sql da entrega final.
 
 
 -- INÍCIO: 02_criacao.sql
@@ -319,6 +319,19 @@ CREATE TABLE cancelamento (
 -- Instalar ANTES da carga para testar os dados sob as mesmas regras de produção.
 USE vetdata;
 
+-- Arredonda cada item antes da soma, inclusive em relatórios por categoria.
+DELIMITER $$
+CREATE FUNCTION fn_valor_item_liquido(
+ p_quantidade SMALLINT UNSIGNED,
+ p_valor_unitario DECIMAL(10,2),
+ p_desconto_pct DECIMAL(5,2)
+)
+RETURNS DECIMAL(16,2)
+DETERMINISTIC
+NO SQL
+RETURN ROUND(p_quantidade * p_valor_unitario * (1 - p_desconto_pct / 100), 2)$$
+DELIMITER ;
+
 CREATE VIEW vw_agenda AS
 SELECT a.id,a.inicio,a.fim,a.status,a.motivo,a.animal_id,a.veterinario_id,
        n.nome AS animal,e.nome AS especie,r.nome AS responsavel,v.nome AS veterinario
@@ -339,7 +352,7 @@ FROM (
    COALESCE(p.recebido,0) AS recebido
  FROM cobranca c
  LEFT JOIN (SELECT b.id, SUM(s.quantidade*s.valor_unitario) AS bruto,
-   SUM(ROUND(s.quantidade*s.valor_unitario*(1-b.desconto_pct/100),2)) AS liquido
+   SUM(fn_valor_item_liquido(s.quantidade,s.valor_unitario,b.desconto_pct)) AS liquido
    FROM cobranca b JOIN atendimento_servico s ON s.atendimento_id=b.atendimento_id GROUP BY b.id) it ON it.id=c.id
  LEFT JOIN (SELECT pg.cobranca_id,SUM(CASE WHEN es.id IS NULL THEN pg.valor ELSE 0 END) AS recebido
    FROM pagamento pg LEFT JOIN estorno es ON es.pagamento_id=pg.id GROUP BY pg.cobranca_id) p ON p.cobranca_id=c.id
@@ -347,7 +360,7 @@ FROM (
 
 CREATE VIEW vw_faturamento_categoria AS
 SELECT DATE_FORMAT(c.emitida_em,'%Y-%m') AS mes,cat.id AS categoria_id,cat.nome AS categoria,
-       SUM(ROUND(s.quantidade*s.valor_unitario*(1-c.desconto_pct/100),2)) AS faturamento,
+       SUM(fn_valor_item_liquido(s.quantidade,s.valor_unitario,c.desconto_pct)) AS faturamento,
        SUM(s.quantidade) AS quantidade
 FROM cobranca c JOIN atendimento_servico s ON s.atendimento_id=c.atendimento_id
 JOIN servico se ON se.id=s.servico_id JOIN categoria_servico cat ON cat.id=se.categoria_id
@@ -1194,7 +1207,7 @@ SELECT n.id,n.nome,ra.nome AS raca,e.nome AS especie,r.nome AS responsavel
 FROM animal n JOIN raca ra ON ra.id=n.raca_id JOIN especie e ON e.id=ra.especie_id
 JOIN responsavel r ON r.id=n.responsavel_id WHERE n.ativo=1 ORDER BY n.nome;
 
--- Q02 | Agenda diária: filtro por intervalo permite uso do índice de data.
+-- Q02 | Agenda diária: intervalo fechado no início e aberto no fim.
 SELECT a.inicio,a.fim,n.nome AS animal,r.nome AS responsavel,v.nome AS veterinario,a.status
 FROM atendimento a JOIN animal n ON n.id=a.animal_id JOIN responsavel r ON r.id=n.responsavel_id
 JOIN veterinario v ON v.id=a.veterinario_id
@@ -1223,7 +1236,7 @@ SELECT * FROM vw_vacinacao_pendente ORDER BY proxima_dose,animal;
 -- Q07 | Faturamento por período e categoria; competência da emissão, sem canceladas.
 -- Arredondamento por item igual ao da cobrança; faturamento não é recebimento.
 SELECT cat.nome AS categoria,
- SUM(ROUND(i.quantidade*i.valor_unitario*(1-c.desconto_pct/100),2)) AS faturamento
+ SUM(fn_valor_item_liquido(i.quantidade,i.valor_unitario,c.desconto_pct)) AS faturamento
 FROM cobranca c JOIN atendimento_servico i ON i.atendimento_id=c.atendimento_id
 JOIN servico s ON s.id=i.servico_id JOIN categoria_servico cat ON cat.id=s.categoria_id
 WHERE c.cancelada=0 AND c.emitida_em>=@inicio AND c.emitida_em<@fim
@@ -1371,10 +1384,13 @@ CALL sp_teste_rejeicao('T09 Pagamento maior que o saldo',
 CALL sp_teste_transacao();
 
 INSERT INTO resultado_teste SELECT 'T12 Cancelamento mantém cobrança e estorna',
- IF(a.status='CANCELADO' AND f.cancelada=1 AND f.saldo=0 AND f.recebido=0
- AND (SELECT COUNT(*) FROM estorno e JOIN pagamento p ON p.id=e.pagamento_id WHERE p.cobranca_id=f.id)=1,
- 'PASSOU','FALHOU'),'Atendimento 57: auditoria, fatura e pagamento preservados; estorno integral'
-FROM atendimento a JOIN vw_financeiro f ON f.atendimento_id=a.id JOIN cancelamento ca ON ca.atendimento_id=a.id WHERE a.id=57;
+ IF(EXISTS (
+   SELECT 1 FROM atendimento a
+   JOIN vw_financeiro f ON f.atendimento_id=a.id
+   JOIN cancelamento ca ON ca.atendimento_id=a.id
+   WHERE a.id=57 AND a.status='CANCELADO' AND f.cancelada=1 AND f.saldo=0 AND f.recebido=0
+   AND (SELECT COUNT(*) FROM estorno e JOIN pagamento p ON p.id=e.pagamento_id WHERE p.cobranca_id=f.id)=1
+ ),'PASSOU','FALHOU'),'Atendimento 57: auditoria, fatura e pagamento preservados; estorno integral';
 
 INSERT INTO resultado_teste SELECT 'T13 Histórico e retificação preservados',
  IF(COUNT(*)=3 AND SUM(c.retifica_id IS NOT NULL)=1,'PASSOU','FALHOU'),'Animal 1: duas consultas, original e retificação consultáveis'
@@ -1394,6 +1410,27 @@ CALL sp_teste_rejeicao('T17 Integridade referencial do tipo de exame',
  'INSERT INTO exame_solicitacao(atendimento_id,tipo_exame_id) VALUES(41,999999)','23000');
 CALL sp_teste_rejeicao('T18 Aplicação de lote vencido',
  'INSERT INTO vacinacao(atendimento_id,lote_id,profissional_id,aplicada_em) VALUES(24,6,1,CURRENT_DATE)','Lote inválido');
+
+INSERT INTO resultado_teste VALUES (
+ 'T19 Função de cálculo e arredondamento',
+ IF(fn_valor_item_liquido(3,19.99,15.00)=50.97
+    AND fn_valor_item_liquido(2,19.99,0.00)=39.98,'PASSOU','FALHOU'),
+ '3 × 19,99 com 15% de desconto = 50,97; 2 × 19,99 sem desconto = 39,98'
+);
+
+INSERT INTO resultado_teste
+SELECT 'T20 Conciliação por competência mensal',
+ IF(COUNT(*)>0 AND SUM(por_cobranca<>por_categoria)=0,'PASSOU','FALHOU'),
+ 'Em cada mês, a soma das categorias equivale ao valor líquido das cobranças emitidas'
+FROM (
+ SELECT mes,SUM(por_cobranca) AS por_cobranca,SUM(por_categoria) AS por_categoria
+ FROM (
+  SELECT DATE_FORMAT(emitida_em,'%Y-%m') AS mes,SUM(total_liquido) AS por_cobranca,0 AS por_categoria
+  FROM vw_financeiro WHERE cancelada=0 GROUP BY DATE_FORMAT(emitida_em,'%Y-%m')
+  UNION ALL
+  SELECT mes,0,SUM(faturamento) FROM vw_faturamento_categoria GROUP BY mes
+ ) parcelas GROUP BY mes
+) totais;
 
 SELECT * FROM resultado_teste ORDER BY teste;
 SELECT COUNT(*) AS total_testes,SUM(resultado='PASSOU') AS passaram,SUM(resultado='FALHOU') AS falharam FROM resultado_teste;
