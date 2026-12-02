@@ -1,6 +1,6 @@
 # VETDATA - Documento de Requisitos (Etapa 1)
 
-**Entrega de Banco de Dados II** · [Baixar o ZIP mínimo](documentacao/VetData_Entrega_Minima.zip) · [Scripts, diagramas e guia](documentacao/entrega-minima/README.md)
+**Entrega de Banco de Dados II** · [Baixar o ZIP com banco e site extra](documentacao/VetData_Entrega_Com_Site.zip) · [Scripts, diagramas e guia](documentacao/entrega-minima/README.md)
 
 **Material extra** · O site em PHP está na raiz e funciona com o [banco da versão estendida](script.sql). A [documentação da versão estendida](documentacao/entrega-final/README.md) acompanha esse material.
 
