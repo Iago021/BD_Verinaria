@@ -4,37 +4,26 @@ Banco de dados da clínica veterinária Vida Animal. A entrega da disciplina é 
 
 ## Executar
 
-Use **MariaDB 11.8**, com uma conta que possa criar tabelas, funções, procedures, triggers e visões, e um esquema vazio. Os scripts foram validados no MariaDB 11.8.9. Execute uma vez nesta ordem. No cliente de terminal, abra `mariadb -u root -p` na pasta do ZIP extraído e use:
+Use **MariaDB 11.8** e uma conta que possa criar os objetos do banco. Execute `script.sql` uma vez, em um esquema vazio. No terminal, abra o cliente `mariadb -u root -p` na pasta do banco e rode:
 
 ```sql
-SOURCE 02_criacao.sql;
-SOURCE 05_programacao.sql;
-SOURCE 03_carga.sql;
-SOURCE 04_consultas.sql;
-SOURCE 06_testes.sql;
+SOURCE script.sql;
 ```
 
-O arquivo `05_programacao.sql` instala três views, duas procedures, três triggers e uma função para calcular o valor do item com desconto. O relatório do último script deve mostrar **12 testes, 12 aprovados e zero falhas**. Rode os testes na base de demonstração antes de alterar os dados. O teste usa o atendimento fictício de ID 22 para emitir, pagar, cancelar e estornar uma cobrança. Ele também confere o saldo devolvido pela procedure e a rejeição de pagamento acima do saldo. Depois, restaura o atendimento.
-
-## Conteúdo
+O script cria o esquema `vetdata_minimo`, instala os objetos de programação, carrega os 150 registros fictícios, executa as 12 consultas e roda os 12 testes. O relatório deve mostrar **12 aprovados e zero falhas**. O teste de cancelamento usa o atendimento fictício de ID 22 e restaura a linha ao final.
 
 | Arquivo | Conteúdo |
 | --- | --- |
+| `script.sql` | 12 tabelas, 3 índices adicionais, 150 registros, 12 consultas, função, 3 views, 2 procedures, 3 triggers, testes e permissões opcionais |
 | `01_documentacao.pdf` | Requisitos, regras, normalização, dicionário e diagramas |
-| `02_criacao.sql` | 12 tabelas, suas chaves, restrições e 3 índices adicionais |
-| `03_carga.sql` | 150 registros fictícios |
-| `04_consultas.sql` | 12 consultas comentadas |
-| `05_programacao.sql` | Script único com função, views, procedures e triggers |
-| `06_testes.sql` | Casos válidos e inválidos, COMMIT e ROLLBACK |
-| `07_permissoes.sql` | Dois papéis opcionais para operação e gestão |
 | `diagramas/` | DER e modelo lógico em PDF e arquivo editável do draw.io |
-| `exemplos/` | Demonstrações separadas de pagamento e cursor de vacinação |
+| `exemplos/` | Demonstrações de pagamento e cursor em dois arquivos SQL separados |
 
 Em [diagrams.net](https://app.diagrams.net/), abra `diagramas/VetData_Minimo.drawio` em **Arquivo → Abrir de → Dispositivo**. O DER e o modelo lógico estão em duas abas.
 
 ## Perfis e apresentação
 
-Um administrador pode executar `07_permissoes.sql` e atribuir um papel a uma conta existente, por exemplo `GRANT vet_min_gestao TO usuario@localhost;`. Na sessão dessa conta, use `SET ROLE vet_min_gestao;`. O papel de operação grava agenda e financeiro pelas procedures e registra laudos por atualização de pedidos existentes. O de gestão só consulta as três visões.
+Para instalar os perfis, execute `SET @vetdata_instalar_perfis = 1;` antes de rodar `script.sql`, na mesma conexão e com uma conta administrativa. O administrador pode então atribuir um papel a um usuário existente, por exemplo `GRANT vet_min_gestao TO usuario@localhost;`. Na sessão desse usuário, use `SET ROLE vet_min_gestao;`. O papel de operação grava agenda e financeiro pelas procedures e registra laudos por atualização de pedidos existentes. O de gestão só consulta as três visões.
 
 Na apresentação, mostre a Q01 (cadastro), a Q12 (ranking mensal) e o teste 02 (conflito de agenda). Para demonstrar transações, mostre os testes 06 e 08.
 
