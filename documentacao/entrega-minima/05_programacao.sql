@@ -1,4 +1,4 @@
--- VetData | Programação completa. Alternativa aos quatro arquivos da pasta 05_programacao.
+-- VetData | Função, views, procedures e triggers.
 
 -- Aula 07 | Calcula o total do item com desconto.
 USE vetdata_minimo;
@@ -13,9 +13,6 @@ END$$
 DELIMITER ;
 
 -- Aula 06 | Financeiro, faturamento mensal e vacinas pendentes.
-USE vetdata_minimo;
-SET NAMES utf8mb4;
-
 CREATE OR REPLACE VIEW vw_financeiro AS
 SELECT a.id AS atendimento_id, a.emitida_em,
        CASE WHEN a.situacao = 'CANCELADO' THEN 'CANCELADA'
@@ -57,9 +54,6 @@ WHERE v.proxima_dose <= DATE_ADD(CURRENT_DATE, INTERVAL 30 DAY)
   );
 
 -- Aula 08 | Agenda e financeiro com parâmetros, validação e transações.
-USE vetdata_minimo;
-SET NAMES utf8mb4;
-
 DELIMITER $$
 -- A linha do veterinário serializa gravações de agenda do mesmo profissional.
 CREATE PROCEDURE sp_agenda(
@@ -183,9 +177,6 @@ END$$
 DELIMITER ;
 
 -- Aula 05 | Preserva o prontuário e valida a referência da retificação.
-USE vetdata_minimo;
-SET NAMES utf8mb4;
-
 DELIMITER $$
 CREATE TRIGGER tr_prontuario_preserva_update BEFORE UPDATE ON registro_clinico
 FOR EACH ROW
