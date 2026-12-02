@@ -16,10 +16,12 @@ O script cria o esquema `vetdata_minimo`, instala os objetos de programação, c
 | --- | --- |
 | `script.sql` | 12 tabelas, 3 índices adicionais, 150 registros, 12 consultas, função, 3 views, 2 procedures, 3 triggers, testes e permissões opcionais |
 | `01_documentacao.pdf` | Requisitos, regras, normalização, dicionário e diagramas |
-| `diagramas/` | DER e modelo lógico em PDF e arquivo editável do draw.io |
+| `diagramas/` | DER e modelo lógico exportados em PDF, com os modelos editáveis do brModeloWeb |
 | `exemplos/` | Demonstrações de pagamento e cursor em dois arquivos SQL separados |
 
-Em [diagrams.net](https://app.diagrams.net/), abra `diagramas/VetData_Minimo.drawio` em **Arquivo → Abrir de → Dispositivo**. O DER e o modelo lógico estão em duas abas.
+Depois de extrair o ZIP, abra `diagramas/brmodelo/Abrir_no_brModelo.html` no Chrome, Chromium ou Edge. Selecione **VetData — DER conceitual** ou **VetData — Modelo lógico**. O editor incluído roda localmente no navegador sem conta. Para manter as edições, salve no editor e volte a abrir o HTML na mesma pasta e no mesmo navegador.
+
+Os arquivos `01_der_brmodelo.json` e `02_logico_brmodelo.json` guardam os modelos no formato do editor web. Os PDFs vieram dos mesmos desenhos abertos no brModeloWeb. Para executar o banco, use o `script.sql`, que reúne as chaves compostas, restrições, programação e testes.
 
 ## Perfis e apresentação
 
