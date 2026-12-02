@@ -15,6 +15,8 @@ BEGIN NOT ATOMIC
   DECLARE v_inicio DATETIME;
   DECLARE v_fim DATETIME;
   DECLARE v_vet INT;
+  DECLARE v_novo_saldo DECIMAL(16,2);
+  DECLARE v_mensagem VARCHAR(200);
 
   BEGIN
     DECLARE CONTINUE HANDLER FOR SQLSTATE '23000' SET v_estado = '23000';
@@ -50,17 +52,30 @@ BEGIN NOT ATOMIC
   SET v_estado = '00000';
   BEGIN
     DECLARE CONTINUE HANDLER FOR SQLSTATE '23000' SET v_estado = '23000';
-    CALL sp_financeiro('ITEM',22,NULL,NULL,-1,'Teste','CONSULTA',1);
+    CALL sp_financeiro('ITEM',22,NULL,NULL,-1,'Teste','CONSULTA',1,v_novo_saldo,v_mensagem);
   END;
   INSERT INTO resultado_teste VALUES ('05 Preço negativo é rejeitado',v_estado = '23000');
 
-  CALL sp_financeiro('ITEM',22,NULL,NULL,100,'Cobrança de teste','CONSULTA',1);
-  CALL sp_financeiro('EMITIR',22,10,NULL,NULL,NULL,NULL,NULL);
-  CALL sp_financeiro('PAGAR',22,NULL,'PIX',45,NULL,NULL,NULL);
+  CALL sp_financeiro('ITEM',22,NULL,NULL,100,'Cobrança de teste','CONSULTA',1,v_novo_saldo,v_mensagem);
+  CALL sp_financeiro('EMITIR',22,10,NULL,NULL,NULL,NULL,NULL,v_novo_saldo,v_mensagem);
+  CALL sp_financeiro('PAGAR',22,NULL,'PIX',45,NULL,NULL,NULL,v_novo_saldo,v_mensagem);
+  SET v_linhas = v_novo_saldo = 45 AND v_mensagem = 'Pagamento registrado com sucesso';
+  SET v_estado = '00000';
+  BEGIN
+    DECLARE CONTINUE HANDLER FOR SQLSTATE '45000'
+    BEGIN
+      DECLARE v_msg VARCHAR(160);
+      GET DIAGNOSTICS CONDITION 1 v_msg = MESSAGE_TEXT;
+      IF v_msg = 'Pagamento acima do saldo' THEN SET v_estado = '45000'; ELSE RESIGNAL; END IF;
+    END;
+    CALL sp_financeiro('PAGAR',22,NULL,'PIX',46,NULL,NULL,NULL,v_novo_saldo,v_mensagem);
+  END;
   INSERT INTO resultado_teste
-  SELECT '06 COMMIT confirma cobrança e pagamento parcial',
-         IFNULL((SELECT total_original = 90 AND recebido = 45 AND saldo = 45 AND situacao = 'PARCIAL'
-                 FROM vw_financeiro WHERE atendimento_id = 22),0);
+  SELECT '06 Pagamento parcial retorna saldo e recusa excesso',
+         v_linhas = 1 AND v_estado = '45000'
+         AND (SELECT COUNT(*) FROM pagamento WHERE atendimento_id = 22) = 1
+         AND IFNULL((SELECT total_original = 90 AND recebido = 45 AND saldo = 45 AND situacao = 'PARCIAL'
+                     FROM vw_financeiro WHERE atendimento_id = 22),0);
 
   CALL sp_agenda('CANCELAR',22,NULL,NULL,NULL,NULL,'Teste de cancelamento');
   INSERT INTO resultado_teste

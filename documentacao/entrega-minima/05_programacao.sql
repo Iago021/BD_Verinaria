@@ -1,13 +1,22 @@
+-- VetData | Programação completa. Alternativa aos quatro arquivos da pasta 05_programacao.
+
+-- Aula 07 | Calcula o total do item com desconto.
 USE vetdata_minimo;
 SET NAMES utf8mb4;
 
 DELIMITER $$
 CREATE FUNCTION fn_item_liquido(p_quantidade INT, p_preco DECIMAL(10,2), p_desconto DECIMAL(5,2))
 RETURNS DECIMAL(16,2) DETERMINISTIC NO SQL
-RETURN ROUND(p_quantidade * p_preco * (1 - p_desconto / 100), 2)$$
+BEGIN
+  RETURN ROUND(p_quantidade * p_preco * (1 - p_desconto / 100), 2);
+END$$
 DELIMITER ;
 
-CREATE VIEW vw_financeiro AS
+-- Aula 06 | Financeiro, faturamento mensal e vacinas pendentes.
+USE vetdata_minimo;
+SET NAMES utf8mb4;
+
+CREATE OR REPLACE VIEW vw_financeiro AS
 SELECT a.id AS atendimento_id, a.emitida_em,
        CASE WHEN a.situacao = 'CANCELADO' THEN 'CANCELADA'
             WHEN COALESCE(p.recebido, 0) >= COALESCE(i.total, 0) THEN 'PAGA'
@@ -28,14 +37,14 @@ LEFT JOIN (
 ) p ON p.atendimento_id = a.id
 WHERE a.emitida_em IS NOT NULL;
 
-CREATE VIEW vw_faturamento AS
+CREATE OR REPLACE VIEW vw_faturamento AS
 SELECT DATE_FORMAT(a.emitida_em, '%Y-%m') AS mes, i.categoria,
        SUM(fn_item_liquido(i.quantidade, i.preco, a.desconto_pct)) AS faturamento
 FROM atendimento a JOIN item_servico i ON i.atendimento_id = a.id
 WHERE a.emitida_em IS NOT NULL AND a.situacao <> 'CANCELADO'
 GROUP BY DATE_FORMAT(a.emitida_em, '%Y-%m'), i.categoria;
 
-CREATE VIEW vw_vacinas_pendentes AS
+CREATE OR REPLACE VIEW vw_vacinas_pendentes AS
 SELECT a.animal_id, n.nome AS animal, v.produto, v.proxima_dose,
        CASE WHEN v.proxima_dose < CURRENT_DATE THEN 'VENCIDA' ELSE 'A VENCER' END AS situacao
 FROM vacinacao v JOIN atendimento a ON a.id = v.atendimento_id
@@ -46,6 +55,10 @@ WHERE v.proxima_dose <= DATE_ADD(CURRENT_DATE, INTERVAL 30 DAY)
     WHERE t.animal_id = a.animal_id AND nova.produto = v.produto
       AND (nova.aplicada_em > v.aplicada_em OR (nova.aplicada_em = v.aplicada_em AND nova.id > v.id))
   );
+
+-- Aula 08 | Agenda e financeiro com parâmetros, validação e transações.
+USE vetdata_minimo;
+SET NAMES utf8mb4;
 
 DELIMITER $$
 -- A linha do veterinário serializa gravações de agenda do mesmo profissional.
@@ -121,13 +134,15 @@ END$$
 CREATE PROCEDURE sp_financeiro(
  IN p_acao VARCHAR(12), IN p_atendimento INT, IN p_desconto DECIMAL(5,2),
  IN p_forma VARCHAR(12), IN p_valor DECIMAL(10,2),
- IN p_descricao VARCHAR(100), IN p_categoria VARCHAR(15), IN p_quantidade INT
+ IN p_descricao VARCHAR(100), IN p_categoria VARCHAR(15), IN p_quantidade INT,
+ OUT p_novo_saldo DECIMAL(16,2), OUT p_mensagem VARCHAR(200)
 )
 BEGIN
   DECLARE v_situacao VARCHAR(12) DEFAULT NULL;
   DECLARE v_emissao DATE DEFAULT NULL;
-  DECLARE v_saldo DECIMAL(16,2);
   DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+  SET p_novo_saldo = NULL;
+  SET p_mensagem = NULL;
   START TRANSACTION;
   SELECT situacao, emitida_em INTO v_situacao, v_emissao
   FROM atendimento WHERE id = p_atendimento FOR UPDATE;
@@ -140,26 +155,38 @@ BEGIN
     END IF;
     INSERT INTO item_servico(atendimento_id,descricao,categoria,quantidade,preco)
     VALUES (p_atendimento,p_descricao,p_categoria,p_quantidade,p_valor);
+    SET p_mensagem = 'Item registrado';
   ELSEIF p_acao = 'EMITIR' THEN
     IF v_emissao IS NOT NULL OR NOT EXISTS (SELECT 1 FROM item_servico WHERE atendimento_id = p_atendimento) THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Emissão exige itens e cobrança anterior ausente';
     END IF;
     UPDATE atendimento SET emitida_em = CURRENT_DATE, desconto_pct = p_desconto WHERE id = p_atendimento;
+    SELECT saldo INTO p_novo_saldo FROM vw_financeiro WHERE atendimento_id = p_atendimento;
+    SET p_mensagem = 'Cobrança emitida';
   ELSEIF p_acao = 'PAGAR' THEN
     IF v_emissao IS NULL OR p_valor IS NULL OR p_valor <= 0 THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Informe cobrança emitida e valor positivo';
     END IF;
-    SELECT saldo INTO v_saldo FROM vw_financeiro WHERE atendimento_id = p_atendimento;
-    IF p_valor > v_saldo THEN
+    SELECT saldo INTO p_novo_saldo FROM vw_financeiro WHERE atendimento_id = p_atendimento;
+    IF p_valor > p_novo_saldo THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Pagamento acima do saldo';
     END IF;
     INSERT INTO pagamento(atendimento_id,forma,valor) VALUES (p_atendimento,p_forma,p_valor);
+    SET p_novo_saldo = p_novo_saldo - p_valor;
+    SET p_mensagem = 'Pagamento registrado com sucesso';
   ELSE
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Ação financeira inválida';
   END IF;
   COMMIT;
 END$$
 
+DELIMITER ;
+
+-- Aula 05 | Preserva o prontuário e valida a referência da retificação.
+USE vetdata_minimo;
+SET NAMES utf8mb4;
+
+DELIMITER $$
 CREATE TRIGGER tr_prontuario_preserva_update BEFORE UPDATE ON registro_clinico
 FOR EACH ROW
 BEGIN
