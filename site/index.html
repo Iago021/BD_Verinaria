@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VetData</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #171717; background: #fff; font: 1rem/1.45 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: 0 auto; padding: 2rem 1rem; }
+    h1 { margin: 0; font-size: 2rem; }
+    h2 { margin: 1.75rem 0 .6rem; font-size: 1.3rem; }
+    header p { margin: .35rem 0; }
+    a { color: inherit; text-underline-offset: .2em; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .85rem; }
+    dl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; border-block: 1px solid #aaa; padding: .9rem 0; margin: 1.4rem 0 0; }
+    dd { margin: .1rem 0 0; font-size: 1.3rem; font-weight: 600; }
+    label { display: block; margin-bottom: .25rem; }
+    input { max-width: 100%; width: 20rem; padding: .5rem .6rem; border: 1px solid #777; border-radius: .25rem; font: inherit; }
+    table { width: 100%; border-collapse: collapse; margin-top: .8rem; font-size: .95rem; }
+    th, td { border-bottom: 1px solid #ccc; padding: .5rem .35rem; text-align: left; }
+    th { border-bottom-color: #222; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>VetData</h1>
+      <p>Clínica veterinária Vida Animal. Dados fictícios.</p>
+      <nav aria-label="Arquivos do projeto">
+        <a href="../documentacao/documentacao_tecnica.pdf">Documentação</a>
+        <a href="../diagramas/der_conceitual.pdf">DER</a>
+        <a href="../diagramas/modelo_logico.pdf">Modelo lógico</a>
+      </nav>
+    </header>
+    <dl>
+      <div><dt>Animais</dt><dd>20</dd></div>
+      <div><dt>Veterinários</dt><dd>4</dd></div>
+      <div><dt>Atendimentos</dt><dd>24</dd></div>
+    </dl>
+    <section aria-labelledby="titulo-animais">
+      <h2 id="titulo-animais">Animais</h2>
+      <div id="filtro" hidden>
+        <label for="busca">Buscar por nome, espécie ou raça</label>
+        <input id="busca" type="search">
+      </div>
+      <table>
+        <thead><tr><th scope="col">Nome</th><th scope="col">Espécie</th><th scope="col">Raça</th></tr></thead>
+        <tbody id="animais">
+          <tr><td>Amora</td><td>Coelho</td><td>Mini Lop</td></tr>
+          <tr><td>Babi</td><td>Cão</td><td>Labrador</td></tr>
+          <tr><td>Bento</td><td>Cão</td><td>Poodle</td></tr>
+          <tr><td>Bidu</td><td>Gato</td><td>Siamês</td></tr>
+          <tr><td>Fubá</td><td>Cão</td><td>SRD</td></tr>
+          <tr><td>Lola</td><td>Cão</td><td>SRD</td></tr>
+          <tr><td>Lua</td><td>Cão</td><td>SRD</td></tr>
+          <tr><td>Luna</td><td>Coelho</td><td>Mini Lop</td></tr>
+          <tr><td>Max</td><td>Cão</td><td>Shih Tzu</td></tr>
+          <tr><td>Mel</td><td>Cão</td><td>Labrador</td></tr>
+          <tr><td>Mimi</td><td>Cão</td><td>Labrador</td></tr>
+          <tr><td>Nico</td><td>Cão</td><td>Poodle</td></tr>
+          <tr><td>Nina</td><td>Cão</td><td>Shih Tzu</td></tr>
+          <tr><td>Nuvem</td><td>Gato</td><td>SRD</td></tr>
+          <tr><td>Pérola</td><td>Gato</td><td>Siamês</td></tr>
+          <tr><td>Pingo</td><td>Cão</td><td>Poodle</td></tr>
+          <tr><td>Sol</td><td>Gato</td><td>Persa</td></tr>
+          <tr><td>Theo</td><td>Gato</td><td>Persa</td></tr>
+          <tr><td>Thor</td><td>Gato</td><td>SRD</td></tr>
+          <tr><td>Tico</td><td>Cão</td><td>Shih Tzu</td></tr>
+        </tbody>
+      </table>
+      <p id="sem-resultados" role="status" hidden>Nenhum animal encontrado.</p>
+    </section>
+  </main>
+  <script>
+    const busca = document.querySelector('#busca');
+    const linhas = [...document.querySelectorAll('#animais tr')];
+    const mensagem = document.querySelector('#sem-resultados');
+    const normalizar = (texto) =>
+      texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR');
+    const termos = linhas.map((linha) =>
+      [...linha.cells].map((celula) => normalizar(celula.textContent)).join(' ')
+    );
+
+    document.querySelector('#filtro').hidden = false;
+    busca.addEventListener('input', () => {
+      const consulta = normalizar(busca.value.trim());
+      linhas.forEach((linha, indice) => {
+        linha.hidden = !termos[indice].includes(consulta);
+      });
+      mensagem.hidden = linhas.some((linha) => !linha.hidden);
+    });
+  </script>
+</body>
+</html>
