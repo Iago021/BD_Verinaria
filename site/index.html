@@ -5,46 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VetData</title>
   <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6ef;
+      --ink: #20372f;
+      --muted: #4d6258;
+      --green: #214b3d;
+      --border: #d3ded5;
+      --header: #e5eee5;
+      --stripe: #f4f8f3;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; color: #171717; background: #fff; font: 1rem/1.45 system-ui, sans-serif; }
-    main { max-width: 48rem; margin: 0 auto; padding: 2rem 1rem; }
-    h1 { margin: 0; font-size: 2rem; }
-    h2 { margin: 1.75rem 0 .6rem; font-size: 1.3rem; }
-    header p { margin: .35rem 0; }
-    a { color: inherit; text-underline-offset: .2em; }
-    nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .85rem; }
-    dl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; border-block: 1px solid #aaa; padding: .9rem 0; margin: 1.4rem 0 0; }
-    dd { margin: .1rem 0 0; font-size: 1.3rem; font-weight: 600; }
-    label { display: block; margin-bottom: .25rem; }
-    input { max-width: 100%; width: 20rem; padding: .5rem .6rem; border: 1px solid #777; border-radius: .25rem; font: inherit; }
-    table { width: 100%; border-collapse: collapse; margin-top: .8rem; font-size: .95rem; }
-    th, td { border-bottom: 1px solid #ccc; padding: .5rem .35rem; text-align: left; }
-    th { border-bottom-color: #222; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+    .container { max-width: 70rem; margin-inline: auto; padding-inline: 1.25rem; }
+
+    .site-header { background: var(--green); color: #fff; padding-block: 2rem; }
+    .site-header .container { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; }
+    h1, h2 { margin: 0; font-family: Georgia, serif; font-weight: 600; line-height: 1.15; }
+    h1 { font-size: clamp(2.35rem, 5vw, 3.5rem); }
+    h2 { font-size: 1.55rem; }
+    .site-header p { margin: .45rem 0 0; color: #e0eee6; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+    a { color: inherit; text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+    .tabelas { display: grid; gap: 1.25rem; align-items: start; padding-block: 1.5rem 3rem; }
+    .painel { min-width: 0; padding: 1rem; background: #fff; border: 1px solid var(--border); border-radius: .7rem; }
+    .cabecalho-tabela { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1rem; }
+
+    label { display: block; margin-bottom: .25rem; color: var(--muted); font-size: .85rem; }
+    input { display: block; width: 100%; padding: .55rem .65rem; border: 1px solid #788f81; border-radius: .35rem; background: #fff; color: var(--ink); font: inherit; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .925rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: .65rem .6rem; text-align: left; overflow-wrap: anywhere; }
+    th { background: var(--header); }
+    tbody tr:nth-child(even of :not([hidden])) { background: var(--stripe); }
+    td:first-child { font-weight: 600; }
+    #sem-resultados { margin-bottom: 0; color: var(--muted); }
+
+    @media (min-width: 58rem) {
+      .tabelas { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+      .painel { padding: 1.25rem; }
+    }
+    @media (max-width: 26rem) {
+      .container { padding-inline: .8rem; }
+      th, td { padding-inline: .42rem; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>VetData</h1>
-      <p>Clínica veterinária Vida Animal. Dados fictícios.</p>
+  <header class="site-header">
+    <div class="container">
+      <div>
+        <h1>VetData</h1>
+        <p>Clínica veterinária Vida Animal · Dados fictícios</p>
+      </div>
       <nav aria-label="Arquivos do projeto">
         <a href="../documentacao/documentacao_tecnica.pdf">Documentação</a>
         <a href="../diagramas/der_conceitual.pdf">DER</a>
         <a href="../diagramas/modelo_logico.pdf">Modelo lógico</a>
       </nav>
-    </header>
-    <dl>
-      <div><dt>Animais</dt><dd>20</dd></div>
-      <div><dt>Veterinários</dt><dd>4</dd></div>
-      <div><dt>Atendimentos</dt><dd>24</dd></div>
-    </dl>
-    <section aria-labelledby="titulo-animais">
-      <h2 id="titulo-animais">Animais</h2>
-      <div id="filtro" hidden>
-        <label for="busca">Buscar por nome, espécie ou raça</label>
-        <input id="busca" type="search">
+    </div>
+  </header>
+  <main class="container tabelas">
+    <section class="painel" aria-labelledby="titulo-animais">
+      <div class="cabecalho-tabela">
+        <h2 id="titulo-animais">Animais</h2>
+        <div id="filtro" hidden>
+          <label for="busca">Buscar por nome, espécie ou raça</label>
+          <input id="busca" type="text" role="searchbox" inputmode="search">
+        </div>
       </div>
-      <table>
+      <table aria-labelledby="titulo-animais">
         <thead><tr><th scope="col">Nome</th><th scope="col">Espécie</th><th scope="col">Raça</th></tr></thead>
         <tbody id="animais">
           <tr><td>Amora</td><td>Coelho</td><td>Mini Lop</td></tr>
@@ -70,6 +104,20 @@
         </tbody>
       </table>
       <p id="sem-resultados" role="status" hidden>Nenhum animal encontrado.</p>
+    </section>
+    <section class="painel" aria-labelledby="titulo-veterinarios">
+      <div class="cabecalho-tabela">
+        <h2 id="titulo-veterinarios">Veterinários</h2>
+      </div>
+      <table aria-labelledby="titulo-veterinarios">
+        <thead><tr><th scope="col">Nome</th><th scope="col">Especialidade</th><th scope="col">CRMV</th></tr></thead>
+        <tbody>
+          <tr><td>Bia Lopes</td><td>Medicina preventiva</td><td>FICT-SP-04</td></tr>
+          <tr><td>Lia Reis</td><td>Clínica geral</td><td>FICT-SP-01</td></tr>
+          <tr><td>Marina Souza</td><td>Dermatologia</td><td>FICT-SP-02</td></tr>
+          <tr><td>Paulo Prado</td><td>Diagnóstico</td><td>FICT-SP-03</td></tr>
+        </tbody>
+      </table>
     </section>
   </main>
   <script>
