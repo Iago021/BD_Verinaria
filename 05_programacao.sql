@@ -1,10 +1,10 @@
--- VetData | Função, visões, procedures e triggers.
+-- Cria funções, visões, procedures e triggers.
 
--- Aula 07 | Calcula o total do item com desconto.
 USE vetdata_minimo;
 SET NAMES utf8mb4;
 
 DELIMITER $$
+-- Calcula o valor do item com desconto.
 CREATE FUNCTION fn_item_liquido(p_quantidade INT, p_preco DECIMAL(10,2), p_desconto DECIMAL(5,2))
 RETURNS DECIMAL(16,2) DETERMINISTIC NO SQL
 BEGIN
@@ -12,7 +12,7 @@ BEGIN
 END$$
 DELIMITER ;
 
--- Aula 06 | Financeiro, faturamento mensal e vacinas pendentes.
+-- Mostra cobranças, valores recebidos e saldos.
 CREATE OR REPLACE VIEW vw_financeiro AS
 SELECT a.id AS atendimento_id, a.emitida_em,
        CASE WHEN a.situacao = 'CANCELADO' THEN 'CANCELADA'
@@ -34,6 +34,7 @@ LEFT JOIN (
 ) p ON p.atendimento_id = a.id
 WHERE a.emitida_em IS NOT NULL;
 
+-- Resume o faturamento por mês e categoria.
 CREATE OR REPLACE VIEW vw_faturamento AS
 SELECT DATE_FORMAT(a.emitida_em, '%Y-%m') AS mes, i.categoria,
        SUM(fn_item_liquido(i.quantidade, i.preco, a.desconto_pct)) AS faturamento
@@ -41,6 +42,7 @@ FROM atendimento a JOIN item_servico i ON i.atendimento_id = a.id
 WHERE a.emitida_em IS NOT NULL AND a.situacao <> 'CANCELADO'
 GROUP BY DATE_FORMAT(a.emitida_em, '%Y-%m'), i.categoria;
 
+-- Mostra as próximas doses e as doses atrasadas.
 CREATE OR REPLACE VIEW vw_vacinas_pendentes AS
 SELECT a.animal_id, n.nome AS animal, v.produto, v.proxima_dose,
        CASE WHEN v.proxima_dose < CURRENT_DATE THEN 'VENCIDA' ELSE 'A VENCER' END AS situacao
@@ -53,9 +55,8 @@ WHERE v.proxima_dose <= DATE_ADD(CURRENT_DATE, INTERVAL 30 DAY)
       AND (nova.aplicada_em > v.aplicada_em OR (nova.aplicada_em = v.aplicada_em AND nova.id > v.id))
   );
 
--- Aula 08 | Agenda e financeiro com parâmetros, validação e transações.
 DELIMITER $$
--- A linha do veterinário serializa gravações de agenda do mesmo profissional.
+-- Gerencia a agenda e verifica conflitos.
 CREATE PROCEDURE sp_agenda(
  IN p_acao VARCHAR(12), IN p_id INT, IN p_animal INT, IN p_vet INT,
  IN p_inicio DATETIME, IN p_fim DATETIME, IN p_motivo VARCHAR(160)
@@ -123,8 +124,7 @@ BEGIN
   COMMIT;
 END$$
 
--- Emite uma cobrança por atendimento e permite recebimentos parciais.
--- Incluir o item e calcular sua cobrança são operações separadas e auditáveis.
+-- Emite cobranças e registra pagamentos.
 CREATE PROCEDURE sp_financeiro(
  IN p_acao VARCHAR(12), IN p_atendimento INT, IN p_desconto DECIMAL(5,2),
  IN p_forma VARCHAR(12), IN p_valor DECIMAL(10,2),
@@ -176,20 +176,22 @@ END$$
 
 DELIMITER ;
 
--- Aula 05 | Preserva o prontuário e valida a referência da retificação.
 DELIMITER $$
+-- Impede alterações no registro clínico original.
 CREATE TRIGGER tr_prontuario_preserva_update BEFORE UPDATE ON registro_clinico
 FOR EACH ROW
 BEGIN
   SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Preserve o original e insira uma retificação';
 END$$
 
+-- Impede a exclusão de registros clínicos.
 CREATE TRIGGER tr_prontuario_preserva_delete BEFORE DELETE ON registro_clinico
 FOR EACH ROW
 BEGIN
   SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Não apague o prontuário';
 END$$
 
+-- Valida a referência da retificação.
 CREATE TRIGGER tr_prontuario_valida_retificacao BEFORE INSERT ON registro_clinico
 FOR EACH ROW
 BEGIN

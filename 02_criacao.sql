@@ -1,4 +1,4 @@
--- VetData | Criação do banco, tabelas, chaves e índices.
+-- Cria o banco, as tabelas, as restrições e os índices.
 
 CREATE DATABASE IF NOT EXISTS vetdata_minimo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE vetdata_minimo;

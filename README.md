@@ -1,38 +1,41 @@
 # VetData
 
-Banco de dados para uma clínica veterinária, com 12 tabelas e 150 registros fictícios.
+Banco de dados da Clínica Veterinária Vida Animal. O projeto usa MariaDB 11.8 e contém 12 tabelas e 150 registros fictícios.
 
-| Pasta | Conteúdo |
-| --- | --- |
-| [sql/](sql/) | Scripts de instalação, consultas, testes e dois exemplos separados. |
-| [diagramas/](diagramas/) | DER e modelo lógico em PDF, com os modelos editáveis do brModeloWeb. |
-| [documentacao/](documentacao/) | [Documentação técnica](documentacao/documentacao_tecnica.pdf) em preto e branco. |
-| [site/](site/) | Site de consulta ao banco. |
+## Documentação
 
-## Executar o banco
+O arquivo `01_documentacao.pdf` inclui requisitos, regras, dicionário de dados e normalização. O DER e o modelo lógico estão nas páginas 3 e 4.
 
-Use MariaDB 11.8. Execute os arquivos inteiros abaixo, na ordem, sobre um banco novo. A criação prepara o esquema `vetdata_minimo`.
+## Ordem de execução
+
+Abra os scripts no cliente MariaDB ou no HeidiSQL. Execute cada arquivo inteiro, na ordem abaixo, em um banco novo. O primeiro script cria o esquema `vetdata_minimo`.
 
 | Ordem | Arquivo | Conteúdo |
 | --- | --- | --- |
-| 1 | [01_criacao.sql](sql/01_criacao.sql) | Banco, tabelas, chaves, restrições e índices. |
-| 2 | [02_populacao.sql](sql/02_populacao.sql) | INSERTs dos dados fictícios. |
-| 3 | [03_programacao.sql](sql/03_programacao.sql) | Triggers, procedures, função e visões. |
-| 4 | [04_consultas.sql](sql/04_consultas.sql) | 12 consultas de conferência. |
-| 5 | [05_testes.sql](sql/05_testes.sql) | 12 testes de aceitação. Resultado esperado: 12 aprovados e zero falhas. |
+| 1 | `02_criacao.sql` | Banco, tabelas, restrições e índices. |
+| 2 | `03_carga.sql` | Inserção dos dados fictícios. |
+| 3 | `05_programacao.sql` | Visões, procedures, função, triggers. |
+| 4 | `04_consultas.sql` | Doze consultas comentadas. A Q11 deve retornar zero conflitos de agenda. |
+| 5 | `06_testes.sql` | Doze casos de aceitação, incluindo COMMIT e ROLLBACK. O resumo esperado é 12 aprovados e zero falhas. |
 
-Os exemplos de [pagamento](sql/exemplos/registrar_pagamento.sql) e [cursor](sql/exemplos/cursor_lembretes_vacinacao.sql) ficam em `sql/exemplos/`. Execute-os depois dos testes. O exemplo de pagamento insere um registro. O de cursor instala a rotina `sp_gerar_lembretes_vacinacao`.
+Os números acompanham a estrutura do pacote da disciplina. A programação é executada antes das consultas porque elas usam as visões e a função criadas por esse script.
 
-## Abrir o site
+No cliente de terminal, abra o MariaDB a partir da pasta do projeto e execute:
 
-Com o MariaDB rodando, execute `01_criacao.sql` e `02_populacao.sql` para preparar os dados do site. O site consulta diretamente as tabelas do esquema `vetdata_minimo`. No menu, selecione uma seção e a tabela que deseja consultar. Cada página mostra até seis registros.
+```sql
+SOURCE 02_criacao.sql;
+SOURCE 03_carga.sql;
+SOURCE 05_programacao.sql;
+SOURCE 04_consultas.sql;
+SOURCE 06_testes.sql;
+```
 
-Na raiz do projeto, com PHP 8.0 ou superior e a extensão `pdo_mysql`, execute:
+## Site
+
+O site consulta os dados do MariaDB. Depois de executar a criação e a carga, use PHP 8.0 ou superior com `pdo_mysql`. Na pasta do projeto, execute:
 
 ```sh
 php -S 127.0.0.1:8000 -t site
 ```
 
-Abra <http://127.0.0.1:8000>. A conexão usa `127.0.0.1:3306` e o usuário local `root` sem senha por padrão. Se sua configuração for diferente, defina `VETDATA_HOST`, `VETDATA_PORT`, `VETDATA_USER` e `VETDATA_PASSWORD` no ambiente que inicia o PHP. Uma conta com acesso de leitura ao esquema é suficiente.
-
-O repositório no GitHub guarda os arquivos do projeto. O site conectado precisa de PHP e MariaDB em execução.
+Abra <http://127.0.0.1:8000>. A conexão padrão é em `127.0.0.1:3306`, com usuário `root` e senha vazia. Para usar outra configuração, defina no ambiente do PHP as variáveis `VETDATA_HOST`, `VETDATA_PORT`, `VETDATA_USER` e `VETDATA_PASSWORD`. Uma conta com acesso de leitura ao esquema atende ao site.

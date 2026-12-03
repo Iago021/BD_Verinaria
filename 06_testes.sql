@@ -1,6 +1,5 @@
--- VetData | Testes de aceitação. Execute sobre a carga original.
+-- Testa as regras do banco e mostra o resultado.
 
--- Execute sobre a carga de demonstração do MariaDB 11.8.
 USE vetdata_minimo;
 SET NAMES utf8mb4;
 DROP TEMPORARY TABLE IF EXISTS resultado_teste;
@@ -86,7 +85,6 @@ BEGIN NOT ATOMIC
                  FROM vw_financeiro WHERE atendimento_id = 22),0)
          AND EXISTS (SELECT 1 FROM pagamento WHERE atendimento_id = 22 AND estornado_em IS NOT NULL);
 
-  -- O administrador restaura a linha de demonstração depois da verificação.
   START TRANSACTION;
   DELETE FROM pagamento WHERE atendimento_id = 22;
   DELETE FROM item_servico WHERE atendimento_id = 22;

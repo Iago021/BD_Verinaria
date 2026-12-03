@@ -1,4 +1,4 @@
--- VetData | Carga de 150 registros fictícios.
+-- Insere os 150 registros fictícios.
 
 USE vetdata_minimo;
 SET NAMES utf8mb4;
