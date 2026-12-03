@@ -7,7 +7,7 @@ Banco de dados para uma clínica veterinária, com 12 tabelas e 150 registros fi
 | [sql/](sql/) | Scripts de instalação, consultas, testes e dois exemplos separados. |
 | [diagramas/](diagramas/) | DER e modelo lógico em PDF, com os modelos editáveis do brModeloWeb. |
 | [documentacao/](documentacao/) | [Documentação técnica](documentacao/documentacao_tecnica.pdf) em preto e branco. |
-| [site/](site/) | Demonstração dos dados fictícios. |
+| [site/](site/) | Site de consulta ao banco. |
 
 ## Executar o banco
 
@@ -25,4 +25,14 @@ Os exemplos de [pagamento](sql/exemplos/registrar_pagamento.sql) e [cursor](sql/
 
 ## Abrir o site
 
-Após extrair o projeto, abra `site/index.html` no navegador. O site mostra uma cópia dos dados fictícios da carga SQL e funciona localmente sem servidor.
+Com o MariaDB rodando, execute `01_criacao.sql` e `02_populacao.sql` para preparar os dados do site. O site consulta diretamente as tabelas do esquema `vetdata_minimo`.
+
+Na raiz do projeto, com PHP 8.0 ou superior e a extensão `pdo_mysql`, execute:
+
+```sh
+php -S 127.0.0.1:8000 -t site
+```
+
+Abra <http://127.0.0.1:8000>. A conexão usa `127.0.0.1:3306` e o usuário local `root` sem senha por padrão. Se sua configuração for diferente, defina `VETDATA_HOST`, `VETDATA_PORT`, `VETDATA_USER` e `VETDATA_PASSWORD` no ambiente que inicia o PHP. Uma conta com acesso de leitura ao esquema é suficiente.
+
+O repositório no GitHub guarda os arquivos do projeto. O site conectado precisa de PHP e MariaDB em execução.
