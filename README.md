@@ -25,7 +25,7 @@ Os exemplos de [pagamento](sql/exemplos/registrar_pagamento.sql) e [cursor](sql/
 
 ## Abrir o site
 
-Com o MariaDB rodando, execute `01_criacao.sql` e `02_populacao.sql` para preparar os dados do site. O site consulta diretamente as tabelas do esquema `vetdata_minimo`.
+Com o MariaDB rodando, execute `01_criacao.sql` e `02_populacao.sql` para preparar os dados do site. O site consulta diretamente as tabelas do esquema `vetdata_minimo`. No menu, selecione uma seção e a tabela que deseja consultar. Cada página mostra até seis registros.
 
 Na raiz do projeto, com PHP 8.0 ou superior e a extensão `pdo_mysql`, execute:
 
