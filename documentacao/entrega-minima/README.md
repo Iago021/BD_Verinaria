@@ -4,24 +4,28 @@ Banco de dados da clínica veterinária Vida Animal. A entrega da disciplina é 
 
 ## Executar
 
-Use **MariaDB 11.8** e uma conta que possa criar os objetos do banco. Execute `script.sql` uma vez, em um esquema vazio. No terminal, abra o cliente `mariadb -u root -p` na pasta do banco e rode:
+Use **MariaDB 11.8** e uma conta que possa criar os objetos do banco. Execute os três arquivos na ordem abaixo, uma vez, com o esquema vazio. No terminal, abra o cliente `mariadb -u root -p` na pasta do banco e rode:
 
 ```sql
+SOURCE 02_criacao.sql;
+SOURCE 03_carga.sql;
 SOURCE script.sql;
 ```
 
-O script cria o esquema `vetdata_minimo`, instala os objetos de programação, carrega os 150 registros fictícios, executa as 12 consultas e roda os 12 testes. O relatório deve mostrar **12 aprovados e zero falhas**. O teste de cancelamento usa o atendimento fictício de ID 22 e restaura a linha ao final.
+No HeidiSQL ou outro editor, abra e execute cada arquivo inteiro na mesma ordem. A criação prepara o esquema `vetdata_minimo`. A carga insere os 150 registros fictícios. O último script instala a programação e executa consultas e testes. O relatório deve mostrar **12 aprovados e zero falhas**. O teste de cancelamento usa o atendimento fictício de ID 22 e restaura a linha ao final.
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `script.sql` | 12 tabelas, 3 índices adicionais, 150 registros, 12 consultas, função, 3 views, 2 procedures, 3 triggers, testes e permissões opcionais |
+| `02_criacao.sql` | Banco, 12 tabelas, chaves, restrições e 3 índices adicionais |
+| `03_carga.sql` | INSERTs dos 150 registros fictícios |
+| `script.sql` | 12 consultas, função, 3 views, 2 procedures, 3 triggers, testes e permissões opcionais |
 | `01_documentacao.pdf` | Requisitos, regras, normalização, dicionário e diagramas |
 | `diagramas/` | DER e modelo lógico exportados em PDF, com os modelos editáveis do brModeloWeb |
 | `exemplos/` | Demonstrações de pagamento e cursor em dois arquivos SQL separados |
 
 Depois de extrair o ZIP, abra `diagramas/brmodelo/Abrir_no_brModelo.html` no Chrome, Chromium ou Edge. Selecione **VetData — DER conceitual** ou **VetData — Modelo lógico**. O editor incluído roda localmente no navegador sem conta. Para manter as edições, salve no editor e volte a abrir o HTML na mesma pasta e no mesmo navegador.
 
-Os arquivos `01_der_brmodelo.json` e `02_logico_brmodelo.json` guardam os modelos no formato do editor web. Os PDFs vieram dos mesmos desenhos abertos no brModeloWeb. Para executar o banco, use o `script.sql`, que reúne as chaves compostas, restrições, programação e testes.
+Os arquivos `01_der_brmodelo.json` e `02_logico_brmodelo.json` guardam os modelos no formato do editor web. Os PDFs vieram dos mesmos desenhos abertos no brModeloWeb. As chaves compostas e as restrições estão em `02_criacao.sql`. A programação e os testes estão em `script.sql`.
 
 ## Perfis e apresentação
 
